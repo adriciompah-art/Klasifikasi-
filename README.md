@@ -1,11 +1,6 @@
 git remote add origin https://github.com/adriciompah-art/Klasifikasi-.git
  git branch -M main 
 git push -u origin main
-# =========================================================
-# INSTALL:  pip install streamlit openpyxl scikit-learn
-#           pandas numpy seaborn matplotlib
-# RUN    :  streamlit run klasifikasi_bsm.py
-# =========================================================
 
 import io
 import base64
@@ -25,20 +20,12 @@ from sklearn.metrics import (
     accuracy_score,
 )
 
-# =========================================================
-# PAGE CONFIG
-# =========================================================
-
 st.set_page_config(
     page_title="Klasifikasi BSM – Naive Bayes",
     page_icon="🎓",
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-# =========================================================
-# CUSTOM CSS — Clean Sage & Warm Cream Theme
-# =========================================================
 
 st.markdown(
     """
@@ -761,10 +748,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# =========================================================
-# SPLASH SCREEN (WELCOME PAGE)
-# =========================================================
-
 if "page_mode" not in st.session_state:
     st.session_state.page_mode = "welcome"
 
@@ -821,10 +804,6 @@ if st.session_state.page_mode == "welcome":
     )
     st.stop()
 
-# =========================================================
-# PAGE TITLE BAR
-# =========================================================
-
 st.markdown(
     """
     <div class="page-titlebar">
@@ -843,9 +822,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# =========================================================
-# SESSION STATE
-# =========================================================
 
 for key in ["raw","df_clean","nb_results","data_tambahan","notif_upload","notif_prep","notif_nb","split_ratio"]:
     if key not in st.session_state:
@@ -858,11 +834,6 @@ if st.session_state["data_tambahan"] is None:
 
 if st.session_state["split_ratio"] is None:
     st.session_state["split_ratio"] = 80
-
-
-# =========================================================
-# HELPER FUNCTIONS
-# =========================================================
 
 def make_excel_download(df: pd.DataFrame, filename: str, label: str, judul: str = "") -> str:
     buf = io.BytesIO()
@@ -908,10 +879,6 @@ def notif_html(variant: str, icon: str, title: str, body: str, stats: list = Non
     )
 
 
-# =========================================================
-# NORMALISASI
-# =========================================================
-
 def kategori_pendapatan(x):
     x = str(x).lower().replace(".", "").replace("rp", "").strip()
     angka = "".join(filter(str.isdigit, x))
@@ -938,11 +905,6 @@ def kategori_label(x):
     if x == "tidak": return 0
     return np.nan
 
-
-# =========================================================
-# LOAD DATA
-# =========================================================
-
 def load_data(file) -> tuple:
     try:
         if file.name.endswith(".csv"):
@@ -962,10 +924,6 @@ def load_data(file) -> tuple:
     except Exception as e:
         return None, f"❌ Error membaca file: {e}", {}
 
-
-# =========================================================
-# PREPROCESSING
-# =========================================================
 
 def preprocess_data(raw: pd.DataFrame) -> tuple:
     try:
@@ -1015,11 +973,6 @@ def preprocess_data(raw: pd.DataFrame) -> tuple:
         return df, "ok", info
     except Exception as e:
         return None, f"❌ Error preprocessing: {e}", {}
-
-
-# =========================================================
-# GAUSSIAN PROBABILITY & NAIVE BAYES
-# =========================================================
 
 def gaussian_probability(x, mean, std):
     if std == 0 or pd.isna(std): std = 0.0001
@@ -1164,11 +1117,6 @@ def naive_bayes_process(df: pd.DataFrame, train_pct: int = 80) -> dict:
         "salah":      salah,
     }
 
-
-# =========================================================
-# SIDEBAR
-# =========================================================
-
 with st.sidebar:
     st.markdown(
         """
@@ -1276,9 +1224,6 @@ with st.sidebar:
             unsafe_allow_html=True,
         )
 
-# =========================================================
-# METRIC CARDS
-# =========================================================
 
 raw      = st.session_state["raw"]
 df_clean = st.session_state["df_clean"]
@@ -1289,8 +1234,6 @@ total_clean = len(df_clean) if df_clean is not None else "–"
 akurasi_val = f"{nb['accuracy']*100:.1f}%" if nb else "–"
 train_size  = nb["train_size"] if nb else "–"
 test_size   = nb["test_size"]  if nb else "–"
-
-# ── GLOBAL NOTIFICATIONS ─────────────────────────────────
 notif_upload = st.session_state.get("notif_upload")
 notif_prep   = st.session_state.get("notif_prep")
 notif_nb_val = st.session_state.get("notif_nb")
@@ -1344,8 +1287,6 @@ if notif_nb_val:
         ),
         unsafe_allow_html=True,
     )
-
-# Split badge
 if nb:
     split_badge_train = f"{nb['train_pct']}%"
     split_badge_test  = f"{nb['test_pct']}%"
@@ -1387,9 +1328,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# =========================================================
-# MAIN TABS
-# =========================================================
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
     "📁 Data Awal",
@@ -1428,10 +1366,6 @@ with tab1:
             st.markdown(make_excel_download(raw, filename_raw, f"⬇ Unduh {judul_raw} (.xlsx)", judul_raw), unsafe_allow_html=True)
     else:
         st.info("👈 Unggah dataset terlebih dahulu melalui panel kiri untuk memulai.")
-
-# ─────────────────────────────────────────────────────────
-# TAB 2 — Normalisasi + Split Config + Tombol NB
-# ─────────────────────────────────────────────────────────
 with tab2:
     st.markdown('<div class="section-header">🔧 Hasil Normalisasi & Encoding</div>', unsafe_allow_html=True)
     if df_clean is not None:
@@ -1638,9 +1572,6 @@ with tab2:
     else:
         st.info("👈 Klik **Jalankan Preprocessing** di panel kiri setelah mengunggah data.")
 
-# ─────────────────────────────────────────────────────────
-# TAB 3 — Prior & Manual
-# ─────────────────────────────────────────────────────────
 with tab3:
     st.markdown('<div class="section-header">📊 Prior Probability & Perhitungan Manual</div>', unsafe_allow_html=True)
     if nb is not None:
@@ -1702,10 +1633,6 @@ with tab3:
             st.markdown(make_excel_download(nb["manual"], f"{judul_manual.replace(' ','_')}.xlsx", f"⬇ Unduh {judul_manual} (.xlsx)", judul_manual), unsafe_allow_html=True)
     else:
         st.info("👈 Jalankan preprocessing dan klik **Proses & Klasifikasi Naive Bayes** di Tab Normalisasi.")
-
-# ─────────────────────────────────────────────────────────
-# TAB 4 — Hasil Prediksi
-# ─────────────────────────────────────────────────────────
 with tab4:
     st.markdown('<div class="section-header">🎯 Hasil Prediksi vs Data Aktual</div>', unsafe_allow_html=True)
     if nb is not None:
@@ -1758,10 +1685,6 @@ with tab4:
             st.markdown(make_excel_download(prediksi_df, f"{judul_pred.replace(' ','_')}.xlsx", f"⬇ Unduh {judul_pred} (.xlsx)", judul_pred), unsafe_allow_html=True)
     else:
         st.info("👈 Jalankan preprocessing dan klik **Proses & Klasifikasi Naive Bayes** di Tab Normalisasi.")
-
-# ─────────────────────────────────────────────────────────
-# TAB 5 — Confusion Matrix
-# ─────────────────────────────────────────────────────────
 with tab5:
     st.markdown('<div class="section-header">🔲 Confusion Matrix</div>', unsafe_allow_html=True)
     if nb is not None:
@@ -1864,9 +1787,6 @@ with tab5:
     else:
         st.info("👈 Jalankan preprocessing dan klik **Proses & Klasifikasi Naive Bayes** di Tab Normalisasi.")
 
-# ─────────────────────────────────────────────────────────
-# TAB 6 — Classification Report
-# ─────────────────────────────────────────────────────────
 with tab6:
     st.markdown('<div class="section-header">📈 Laporan Klasifikasi Lengkap</div>', unsafe_allow_html=True)
     if nb is not None:
@@ -1996,9 +1916,6 @@ with tab6:
     else:
         st.info("👈 Jalankan preprocessing dan klik **Proses & Klasifikasi Naive Bayes** di Tab Normalisasi.")
 
-# ─────────────────────────────────────────────────────────
-# TAB 7 — Input Data Baru
-# ─────────────────────────────────────────────────────────
 with tab7:
     st.markdown('<div class="section-header">➕ Input & Prediksi Data Siswa Baru</div>', unsafe_allow_html=True)
 
@@ -2247,10 +2164,6 @@ with tab7:
                 '</div>',
                 unsafe_allow_html=True,
             )
-
-# =========================================================
-# FOOTER
-# =========================================================
 st.markdown("---")
 st.markdown(
     """
